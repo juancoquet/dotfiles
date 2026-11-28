@@ -9,11 +9,13 @@ Ask in rounds. Each round asks the frontier: every decision whose prerequisites 
 
 Use simple, clear language. Do not be more verbose than necessary, or terse at the cost of clarity.
 
-Format each question like so:
+Format each question as three paragraphs — title, body, then recommendation — with a blank line between each:
 
 ```markdown
 ❓ **1** - **<title>**
+
 <body>
+
 🔹 <your recommended answer>
 ```
 
