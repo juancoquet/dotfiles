@@ -48,6 +48,63 @@ same(remap.hidutilMapping({ caps_lock = "f18", escape = "caps_lock" }),
 	.. '{"HIDKeyboardModifierMappingSrc":30064771113,"HIDKeyboardModifierMappingDst":30064771129}]}')
 assert(not pcall(remap.hidutilMapping, { caps_lock = "nope" }), "unknown hidutil key must fail")
 
+-- hidutil output for keyboards, each { id, vendorID, productID, json mapping | nil }
+local function listing(kbs)
+	local out = { "Services:", "VendorID ProductID LocationID UsagePage Usage RegistryID  Transport Product" }
+	for _, kb in ipairs(kbs) do
+		out[#out + 1] = string.format("0x%x      0x%x       0xac       1         6     0x%s FIFO      Keyboard", kb[2], kb[3], kb[1])
+	end
+	return table.concat(out, "\n") .. "\n"
+end
+local function property(kbs)
+	local out = { "RegistryID  Key                   Value" }
+	for _, kb in ipairs(kbs) do
+		if not kb[4] then
+			out[#out + 1] = kb[1] .. "   UserKeyMapping   (null)"
+		else
+			out[#out + 1] = kb[1] .. "   UserKeyMapping   ("
+			for src, dst in kb[4]:gmatch('Src":(%d+),"HIDKeyboardModifierMappingDst":(%d+)') do
+				out[#out + 1] = "        {\n        HIDKeyboardModifierMappingDst = " .. dst
+					.. ";\n        HIDKeyboardModifierMappingSrc = " .. src .. ";\n    },"
+			end
+			out[#out + 1] = ")"
+		end
+	end
+	return table.concat(out, "\n") .. "\n"
+end
+local default = remap.hidutilMapping(keymap.hidutil)
+local corne, wave = keymap.excludedKeyboards[1], keymap.lockScreen.keyboards[1]
+local function drifted(kbs) return remap.mappingDrifted(keymap, listing(kbs), property(kbs)) end
+
+same(drifted({ { "100001017", 0, 0, default } }), false)
+local reversed = {}
+for entry in default:gmatch("{[^{}]*}") do table.insert(reversed, 1, entry) end
+same(drifted({ { "100001017", 0, 0, '{"UserKeyMapping":[' .. table.concat(reversed, ",") .. "]}" } }), false)
+-- macOS replaced the built-in keyboard's mapping, dropping slash -> backspace
+same(remap.mappingDrifted(keymap, listing({ { "100001017", 0, 0 } }), [[
+RegistryID  Key                   Value
+100001017   UserKeyMapping   (
+        {
+        HIDKeyboardModifierMappingDst = 30064771181;
+        HIDKeyboardModifierMappingSrc = 30064771129;
+    },
+        {
+        HIDKeyboardModifierMappingDst = 30064771129;
+        HIDKeyboardModifierMappingSrc = 30064771113;
+    },
+        {
+        HIDKeyboardModifierMappingDst = 30064771178;
+        HIDKeyboardModifierMappingSrc = 51539607663;
+    }
+)
+]]), true)
+same(drifted({ { "100001017", 0, 0, default }, { "100002000", 0x5ac, 0x24f } }), true)
+same(drifted({ { "100002000", corne.vendorID, corne.productID } }), false)
+same(drifted({ { "100002000", corne.vendorID, corne.productID, default } }), true)
+same(drifted({ { "100002000", wave.vendorID, wave.productID, default } }), true)
+same(drifted({ { "100002000", wave.vendorID, wave.productID,
+	remap.hidutilMapping(remap.keyboardMapping(keymap, wave.vendorID, wave.productID)) } }), false)
+
 local quoted = { action = "replace", emit = {
 	{ key = "'", flags = { shift = true }, down = true, text = '"' },
 	{ key = "'", flags = { shift = true }, down = false, text = '"' },

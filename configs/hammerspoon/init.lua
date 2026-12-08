@@ -16,22 +16,15 @@ local function clearHidutil()
 	hs.execute(HIDUTIL .. [[ property --set '{"UserKeyMapping":[]}']])
 end
 
-local function merged(extraFrom, extraTo)
-	local mapping = {}
-	for key, value in pairs(keymap.hidutil) do mapping[key] = value end
-	mapping[extraFrom] = extraTo
-	return mapping
-end
-
 local function applyHidutil()
 	hs.execute(string.format("%s property --set '%s'", HIDUTIL, remap.hidutilMapping(keymap.hidutil)))
-	for _, kb in ipairs(keymap.excludedKeyboards) do
-		hs.execute(string.format([[%s property --matching '{"VendorID":%d,"ProductID":%d}' --set '{"UserKeyMapping":[]}']],
-			HIDUTIL, kb.vendorID, kb.productID))
-	end
-	for _, kb in ipairs(keymap.lockScreen.keyboards) do
+	local special = {}
+	for _, kb in ipairs(keymap.excludedKeyboards) do special[#special + 1] = kb end
+	for _, kb in ipairs(keymap.lockScreen.keyboards) do special[#special + 1] = kb end
+	for _, kb in ipairs(special) do
 		hs.execute(string.format([[%s property --matching '{"VendorID":%d,"ProductID":%d}' --set '%s']],
-			HIDUTIL, kb.vendorID, kb.productID, remap.hidutilMapping(merged(kb.from, keymap.lockScreen.key))))
+			HIDUTIL, kb.vendorID, kb.productID,
+			remap.hidutilMapping(remap.keyboardMapping(keymap, kb.vendorID, kb.productID))))
 	end
 end
 
@@ -99,22 +92,17 @@ local function syncTap()
 	if active then applyHidutil() else clearHidutil() end
 end
 
-local function keyboardIDs(listing)
-	local ids = {}
-	for id in listing:gmatch("\n%S+%s+%S+%s+%S+%s+%S+%s+%S+%s+(0x%x+)") do ids[#ids + 1] = id end
-	table.sort(ids)
-	return table.concat(ids, ",")
-end
-
 syncTap()
 
+-- new keyboards start unmapped and macOS can replace a keyboard's mapping, so
+-- re-apply whenever any keyboard's mapping is not the expected one.
 keyboard.poll = hs.timer.doEvery(3, function()
 	syncTap()
-	if keyboard.list and keyboard.list:isRunning() then return end
-	keyboard.list = hs.task.new(HIDUTIL, function(_, stdout)
-		local ids = keyboardIDs(stdout)
-		if keyboard.active and keyboard.ids and ids ~= keyboard.ids then applyHidutil() end
-		keyboard.ids = ids
+	if not keyboard.active or (keyboard.check and keyboard.check:isRunning()) then return end
+	keyboard.check = hs.task.new(HIDUTIL, function(_, listing)
+		keyboard.check = hs.task.new(HIDUTIL, function(_, current)
+			if keyboard.active and remap.mappingDrifted(keymap, listing, current) then applyHidutil() end
+		end, { "property", "--matching", KEYBOARDS, "--get", "UserKeyMapping" }):start()
 	end, { "list", "--matching", KEYBOARDS }):start()
 end)
 

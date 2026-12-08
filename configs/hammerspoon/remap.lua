@@ -42,6 +42,65 @@ function M.hidutilMapping(hidutil)
 	return '{"UserKeyMapping":[' .. table.concat(entries, ",") .. "]}"
 end
 
+local function matches(kb, vendorID, productID)
+	return kb.vendorID == vendorID and kb.productID == productID
+end
+
+-- the hidutil table a keyboard should have
+function M.keyboardMapping(keymap, vendorID, productID)
+	for _, kb in ipairs(keymap.excludedKeyboards or {}) do
+		if matches(kb, vendorID, productID) then return {} end
+	end
+	local mapping = {}
+	for from, to in pairs(keymap.hidutil) do mapping[from] = to end
+	for _, kb in ipairs(keymap.lockScreen and keymap.lockScreen.keyboards or {}) do
+		if matches(kb, vendorID, productID) then mapping[kb.from] = keymap.lockScreen.key end
+	end
+	return mapping
+end
+
+local function entryKey(entries)
+	table.sort(entries)
+	return table.concat(entries, ",")
+end
+
+-- listing is `hidutil list` output and current is `hidutil property --get
+-- UserKeyMapping` output. true when a listed keyboard's mapping is not its
+-- keyboardMapping, e.g. because macOS replaced it.
+function M.mappingDrifted(keymap, listing, current)
+	local keyboards = {}
+	for vendor, product, id in listing:gmatch("\n(0x%x+)%s+(0x%x+)%s+%S+%s+%S+%s+%S+%s+0x(%x+)") do
+		keyboards[id:lower()] = { vendorID = tonumber(vendor), productID = tonumber(product) }
+	end
+	local actual, id, src, dst = {}, nil, nil, nil
+	for line in current:gmatch("[^\n]+") do
+		local block = line:match("^(%x+)%s+UserKeyMapping")
+		if block then
+			id = block:lower()
+			actual[id] = {}
+		elseif id then
+			src = line:match("MappingSrc = (%d+);") or src
+			dst = line:match("MappingDst = (%d+);") or dst
+			if src and dst then
+				table.insert(actual[id], src .. ">" .. dst)
+				src, dst = nil, nil
+			end
+		end
+	end
+	for kbID, entries in pairs(actual) do
+		local kb = keyboards[kbID]
+		if kb then
+			local expected = {}
+			local json = M.hidutilMapping(M.keyboardMapping(keymap, kb.vendorID, kb.productID))
+			for s, d in json:gmatch('Src":(%d+),"HIDKeyboardModifierMappingDst":(%d+)') do
+				expected[#expected + 1] = s .. ">" .. d
+			end
+			if entryKey(expected) ~= entryKey(entries) then return true end
+		end
+	end
+	return false
+end
+
 local function parseChord(chord)
 	local parts = {}
 	for part in string.gmatch(chord, "[^+]+") do parts[#parts + 1] = part end
