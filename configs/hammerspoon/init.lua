@@ -79,12 +79,6 @@ keyboard.tap = hs.eventtap.new(tapped, function(event)
 end):start()
 
 local function syncTap()
-	if keyboard.disabled then
-		if keyboard.tap:isEnabled() then keyboard.tap:stop() end
-		if keyboard.active ~= false then clearHidutil() end
-		keyboard.active = false
-		return
-	end
 	if not keyboard.tap:isEnabled() then keyboard.tap:start() end
 	local active = keyboard.tap:isEnabled()
 	if active == keyboard.active then return end
@@ -105,38 +99,5 @@ keyboard.poll = hs.timer.doEvery(3, function()
 		end, { "property", "--matching", KEYBOARDS, "--get", "UserKeyMapping" }):start()
 	end, { "list", "--matching", KEYBOARDS }):start()
 end)
-
-local function updateMenu()
-	local title = "⌨"
-	local tip = "Typing remaps enabled"
-	if keyboard.disabled then
-		title = "⌨×"
-		tip = "Typing remaps disabled"
-	end
-	keyboard.menu:setTitle(title)
-	keyboard.menu:setTooltip(tip)
-end
-
-function keyboard.setEnabled(enabled)
-	keyboard.disabled = not enabled
-	if enabled then engine = remap.new(keymap) end
-	syncTap()
-	updateMenu()
-end
-
-keyboard.menu = hs.menubar.new()
-keyboard.menu:setMenu(function()
-	if keyboard.disabled then
-		return {
-			{ title = "Typing remaps: Disabled", disabled = true },
-			{ title = "Enable typing remaps", fn = function() keyboard.setEnabled(true) end },
-		}
-	end
-	return {
-		{ title = "Typing remaps: Enabled", disabled = true },
-		{ title = "Disable typing remaps", fn = function() keyboard.setEnabled(false) end },
-	}
-end)
-updateMenu()
 
 hs.shutdownCallback = clearHidutil
