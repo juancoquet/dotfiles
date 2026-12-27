@@ -4,17 +4,24 @@
   "id": "kanso-zen",
   "light": {
     "palette": {
-      "neutral": "#EEF0F2",
-      "ink": "#1C1E25",
-      "primary": "#8ba4b0",
-      "accent": "#c4b28a",
-      "success": "#98BB6C",
-      "warning": "#DCA561",
-      "error": "#C34043",
-      "info": "#658594",
-      "interactive": "#8ba4b0",
-      "diffAdd": "#76946A",
-      "diffDelete": "#C34043"
+      "neutral": "#f2f1ef",
+      "ink": "#22262D",
+      "primary": "#4d699b",
+      "accent": "#624c83",
+      "success": "#6f894e",
+      "warning": "#e98a00",
+      "error": "#e82424",
+      "info": "#5a7785",
+      "interactive": "#4d699b",
+      "diffAdd": "#6e915f",
+      "diffDelete": "#d7474b"
+    },
+    "overrides": {
+      "background-stronger": "#f2f1ef"
+    },
+    "v2Overrides": {
+      "v2-background-bg-layer-01": "#e2e1df",
+      "v2-background-bg-layer-02": "#dddddb"
     }
   },
   "dark": {
@@ -32,13 +39,14 @@
       "diffDelete": "#C34043"
     },
     "overrides": {
+      "background-stronger": "#090E13",
       "text-weak": "#A4A7A4",
       "syntax-comment": "#75797f",
       "syntax-keyword": "#8992a7",
       "syntax-string": "#8a9a7b",
       "syntax-primitive": "#8ba4b0",
       "syntax-variable": "#C5C9C7",
-      "syntax-property": "#658594",
+      "syntax-property": "#8992a7",
       "syntax-type": "#8ea4a2",
       "syntax-constant": "#a292a3",
       "syntax-operator": "#909398",
@@ -57,6 +65,11 @@
       "markdown-image": "#8ba4b0",
       "markdown-image-text": "#8ba4b0",
       "markdown-code-block": "#8a9a7b"
+    },
+    "v2Overrides": {
+      "v2-background-bg-layer-01": "#1C1E25",
+      "v2-background-bg-layer-02": "#22262D",
+      "v2-background-bg-layer-03": "#393B44"
     }
   }
 }
