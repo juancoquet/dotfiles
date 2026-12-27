@@ -1,0 +1,62 @@
+{
+  "$schema": "https://opencode.ai/desktop-theme.json",
+  "name": "Kanso Zen",
+  "id": "kanso-zen",
+  "light": {
+    "palette": {
+      "neutral": "#EEF0F2",
+      "ink": "#1C1E25",
+      "primary": "#8ba4b0",
+      "accent": "#c4b28a",
+      "success": "#98BB6C",
+      "warning": "#DCA561",
+      "error": "#C34043",
+      "info": "#658594",
+      "interactive": "#8ba4b0",
+      "diffAdd": "#76946A",
+      "diffDelete": "#C34043"
+    }
+  },
+  "dark": {
+    "palette": {
+      "neutral": "#090E13",
+      "ink": "#C5C9C7",
+      "primary": "#8ba4b0",
+      "accent": "#c4b28a",
+      "success": "#98BB6C",
+      "warning": "#DCA561",
+      "error": "#C34043",
+      "info": "#658594",
+      "interactive": "#8ba4b0",
+      "diffAdd": "#76946A",
+      "diffDelete": "#C34043"
+    },
+    "overrides": {
+      "text-weak": "#A4A7A4",
+      "syntax-comment": "#75797f",
+      "syntax-keyword": "#8992a7",
+      "syntax-string": "#8a9a7b",
+      "syntax-primitive": "#8ba4b0",
+      "syntax-variable": "#C5C9C7",
+      "syntax-property": "#658594",
+      "syntax-type": "#8ea4a2",
+      "syntax-constant": "#a292a3",
+      "syntax-operator": "#909398",
+      "syntax-punctuation": "#909398",
+      "markdown-text": "#C5C9C7",
+      "markdown-heading": "#8992a7",
+      "markdown-link": "#8ba4b0",
+      "markdown-link-text": "#8ba4b0",
+      "markdown-code": "#8a9a7b",
+      "markdown-block-quote": "#A4A7A4",
+      "markdown-emph": "#c4b28a",
+      "markdown-strong": "#8992a7",
+      "markdown-horizontal-rule": "#A4A7A4",
+      "markdown-list-item": "#C5C9C7",
+      "markdown-list-enumeration": "#A4A7A4",
+      "markdown-image": "#8ba4b0",
+      "markdown-image-text": "#8ba4b0",
+      "markdown-code-block": "#8a9a7b"
+    }
+  }
+}
