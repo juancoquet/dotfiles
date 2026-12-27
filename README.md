@@ -288,6 +288,10 @@ launcher reads its API key from the process environment or from
 `~/.config/dotfiles/secrets.env`, allowing GUI-launched harnesses to authenticate
 without putting the key in generated configuration or process arguments.
 
+OpenCode's built-in web search uses the Brave Search provider registered by the
+`brave-websearch` plugin. The plugin reads `BRAVE_API_KEY` from the same secrets
+file.
+
 List the installed servers with `claude mcp list`, `codex mcp list`,
 `cursor-agent mcp list`, and `opencode mcp list`.
 

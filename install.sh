@@ -90,6 +90,7 @@ link configs/pi/extensions/notify-on-settled.ts "$TARGET_HOME/.pi/agent/extensio
 # inside ~/.config/opencode, so only the actual config pieces are linked,
 # not the whole directory.
 link configs/opencode/themes        "$TARGET_HOME/.config/opencode/themes"
+link_managed "$DOTFILES_DIR/configs/opencode/plugins/brave-websearch.ts" "$TARGET_HOME/.config/opencode/plugins/brave-websearch.ts"
 
 # Shared agent content is authored once. Identical formats are linked directly;
 # native subagent definitions and Cursor's global rule are rendered on install.
