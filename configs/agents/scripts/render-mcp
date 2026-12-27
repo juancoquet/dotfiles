@@ -77,11 +77,9 @@ def render(args: Arguments) -> None:
     registry = load_json(registry_path)
 
     context7_value = registry.get("context7")
-    linear_value = registry.get("linear")
-    if context7_value is None or linear_value is None:
-        raise ValueError(f"{registry_path} must define context7 and linear")
+    if context7_value is None:
+        raise ValueError(f"{registry_path} must define context7")
     context7 = require_object(context7_value, f"context7 in {registry_path}")
-    linear = require_object(linear_value, f"linear in {registry_path}")
     if context7.get("transport") != "stdio" or context7.get("launcher") != "context7-mcp":
         raise ValueError("context7 must use the dotfiles-owned stdio launcher")
     if context7.get("authentication") != {
@@ -89,12 +87,6 @@ def render(args: Arguments) -> None:
         "variable": "CONTEXT7_API_KEY",
     }:
         raise ValueError("context7 must use CONTEXT7_API_KEY authentication")
-    if linear.get("transport") != "http" or linear.get("authentication") != {"type": "oauth"}:
-        raise ValueError("linear must use HTTP with harness-owned OAuth")
-
-    linear_url = linear.get("url")
-    if not isinstance(linear_url, str):
-        raise ValueError("linear must define a URL")
 
     claude_source = root / "harnesses" / "claude" / "mcp.json"
     claude_shared: JsonObject = {
@@ -102,10 +94,6 @@ def render(args: Arguments) -> None:
             "type": "stdio",
             "command": str(args.context7_command),
             "args": [],
-        },
-        "linear": {
-            "type": "http",
-            "url": linear_url,
         },
     }
     write_json(
@@ -118,9 +106,6 @@ def render(args: Arguments) -> None:
         "context7": {
             "command": str(args.context7_command),
             "args": [],
-        },
-        "linear": {
-            "url": linear_url,
         },
     }
     write_json(
@@ -148,11 +133,6 @@ def render(args: Arguments) -> None:
             "command": [str(args.context7_command)],
             "enabled": True,
         },
-        "linear": {
-            "type": "remote",
-            "url": linear_url,
-            "enabled": True,
-        },
     }
     write_json(
         output / "opencode" / "opencode.json",
@@ -177,9 +157,7 @@ def render(args: Arguments) -> None:
         codex_text.rstrip()
         + "\n\n[mcp_servers.context7]\n"
         + f"command = {json.dumps(str(args.context7_command))}\n"
-        + "args = []\n\n"
-        + "[mcp_servers.linear]\n"
-        + f"url = {json.dumps(linear_url)}\n"
+        + "args = []\n"
     )
 
 

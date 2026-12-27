@@ -33,7 +33,7 @@ import sys
 root = pathlib.Path(sys.argv[1])
 claude = json.loads((root / ".claude.json").read_text())
 assert claude["theme"] == "dark"
-assert set(claude["mcpServers"]) == {"unrelated", "context7", "linear"}
+assert set(claude["mcpServers"]) == {"unrelated", "context7"}
 cursor = json.loads((root / ".cursor/mcp.json").read_text())
 assert cursor["mcpServers"]["context7"]["command"] == str(root / ".config/dotfiles/bin/context7-mcp")
 opencode = json.loads((root / ".config/opencode/opencode.json").read_text())["mcp"]

@@ -85,7 +85,7 @@ import importlib
 tomllib = importlib.import_module("tomllib" if sys.version_info >= (3, 11) else "tomli")
 
 output = pathlib.Path(sys.argv[1])
-expected = {"context7", "linear"}
+expected = {"context7"}
 
 claude = json.loads((output / "claude/mcp.json").read_text())["mcpServers"]
 cursor = json.loads((output / "cursor/mcp.json").read_text())["mcpServers"]
@@ -94,14 +94,14 @@ opencode = json.loads((output / "opencode/opencode.json").read_text())["mcp"]
 
 assert set(claude) == expected
 assert set(cursor) == expected
-assert expected <= set(codex)
+assert set(codex) == expected
 assert expected < set(opencode)
 assert {"brave-search", "pdf-reader", "chrome-devtools"} < set(opencode)
 assert opencode["brave-search"]["command"] == [
     str(pathlib.Path.home() / ".config/dotfiles/bin/brave-search-mcp")
 ]
 assert opencode["brave-search"].get("environment") is None
-assert "linear-server" not in opencode
+assert "linear" not in opencode
 
 for variable in ("CONTEXT7_API_KEY", "BRAVE_API_KEY"):
     secret = os.environ.get(variable)
@@ -125,8 +125,8 @@ import sys
 destination = json.loads(pathlib.Path(sys.argv[1]).read_text())
 state = json.loads(pathlib.Path(sys.argv[2]).read_text())
 assert destination["theme"] == "dark"
-assert set(destination["mcpServers"]) == {"context7", "linear", "unrelated"}
-assert state == {"managedServers": ["context7", "linear"]}
+assert set(destination["mcpServers"]) == {"context7", "unrelated"}
+assert state == {"managedServers": ["context7"]}
 PY
 
 grep -q 'do not delegate to another agent' \

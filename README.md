@@ -265,7 +265,7 @@ Shared configuration for Claude Code, Codex, Cursor, and opencode lives under
 - `agents/` contains canonical additions for native subagents. The
   researcher's procedure comes from `skills/research/SKILL.md`.
 - `harnesses/` contains settings that are genuinely native to one harness.
-- `mcp/servers.json` defines the shared Context7 and Linear MCP servers once.
+- `mcp/servers.json` defines the shared Context7 MCP server once.
   Harness-specific MCPs stay in the relevant native source under `harnesses/`,
   or in `configs/opencode/opencode.json` for opencode.
 - `trackers/gh-issues/` contains the opt-in GitHub Issues priming package and
@@ -287,15 +287,6 @@ Context7 and Brave Search run through dotfiles-owned local launchers. Each
 launcher reads its API key from the process environment or from
 `~/.config/dotfiles/secrets.env`, allowing GUI-launched harnesses to authenticate
 without putting the key in generated configuration or process arguments.
-
-Linear uses each harness's OAuth store. Authenticate once after first install:
-
-```bash
-claude mcp login linear
-codex mcp login linear
-cursor-agent mcp login linear
-opencode mcp auth linear
-```
 
 List the installed servers with `claude mcp list`, `codex mcp list`,
 `cursor-agent mcp list`, and `opencode mcp list`.

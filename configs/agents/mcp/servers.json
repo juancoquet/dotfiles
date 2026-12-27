@@ -6,12 +6,5 @@
       "type": "environment",
       "variable": "CONTEXT7_API_KEY"
     }
-  },
-  "linear": {
-    "transport": "http",
-    "url": "https://mcp.linear.app/mcp",
-    "authentication": {
-      "type": "oauth"
-    }
   }
 }
