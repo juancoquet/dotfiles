@@ -1,20 +1,25 @@
-import type { Plugin } from '@opencode-ai/plugin';
+import { execFile } from 'node:child_process';
+import { Plugin } from '@opencode/plugin';
 
-export const GhIssuesPrimePlugin: Plugin = async ({ $, directory }) => {
-  const result = await $`sh configs/agents/trackers/gh-issues/gh-issues-prime`
-    .cwd(directory)
-    .quiet()
-    .nothrow();
-  const prime = result.exitCode === 0 ? result.stdout.toString() : '';
+export default Plugin.define({
+  id: 'gh-issues-prime',
+  async setup(ctx) {
+    const prime = await new Promise<string>((resolve) => {
+      execFile(
+        'sh',
+        ['configs/agents/trackers/gh-issues/gh-issues-prime'],
+        { cwd: ctx.location.directory },
+        (error, stdout) => resolve(error ? '' : stdout),
+      );
+    });
 
-  return {
-    'experimental.chat.system.transform': async (_, output) => {
-      if (prime) output.system.push(prime);
-    },
-    'experimental.session.compacting': async (_, output) => {
-      if (prime) output.context.push(prime);
-    },
-  };
-};
+    if (!prime) return;
 
-export default GhIssuesPrimePlugin;
+    await ctx.session.hook('context', (event) => {
+      event.system.push({ type: 'text', text: prime });
+    });
+    await ctx.session.hook('compaction', (event) => {
+      event.system.push({ type: 'text', text: prime });
+    });
+  },
+});

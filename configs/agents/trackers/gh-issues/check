@@ -30,9 +30,10 @@ python3 -m json.tool "$repo/.claude/settings.json" >/dev/null
 python3 -m json.tool "$repo/.codex/hooks.json" >/dev/null
 python3 -m json.tool "$repo/.cursor/hooks.json" >/dev/null
 
+grep -q "Plugin.define" "$repo/.opencode/plugins/gh-issues-prime.ts"
 grep -q "gh-issues-prime" "$repo/.opencode/plugins/gh-issues-prime.ts"
-grep -q "experimental.chat.system.transform" "$repo/.opencode/plugins/gh-issues-prime.ts"
-grep -q "experimental.session.compacting" "$repo/.opencode/plugins/gh-issues-prime.ts"
+grep -q "ctx.session.hook('context'" "$repo/.opencode/plugins/gh-issues-prime.ts"
+grep -q "ctx.session.hook('compaction'" "$repo/.opencode/plugins/gh-issues-prime.ts"
 
 for value in \
 	type:epic type:feature type:bug type:task \

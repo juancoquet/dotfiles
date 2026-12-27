@@ -39,7 +39,7 @@ sh .agents/gh-issues/gh-issues-prime --cursor
 | --- | --- | --- |
 | Claude Code | `.claude/settings.json` | Run the plain command on `SessionStart` for `startup`, `resume`, `clear`, and `compact`. |
 | Codex | `.codex/hooks.json` | Run the plain command on `SessionStart` for `startup`, `resume`, `clear`, and `compact`; review and trust it with `/hooks`. |
-| OpenCode | `.opencode/plugins/gh-issues-prime.ts` | Load the plain output once, add it through `experimental.chat.system.transform`, and preserve it through `experimental.session.compacting`. |
+| OpenCode | `.opencode/plugins/gh-issues-prime.ts` | Load the plain output once, add it through the `context` session hook, and preserve it through the `compaction` hook. |
 | Cursor | `.cursor/hooks.json` | Run the Cursor command from `sessionStart`. |
 
 This repository's [.claude settings](../../../../.claude/settings.json),
