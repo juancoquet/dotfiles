@@ -28,6 +28,7 @@ class Arguments:
     root: Path
     output: Path
     context7_command: Path
+    brave_search_command: Path
 
 
 def is_object_dict(value: object) -> TypeGuard[dict[object, object]]:
@@ -128,6 +129,19 @@ def render(args: Arguments) -> None:
     )
 
     opencode_source = root.parent / "opencode" / "opencode.json"
+    opencode_config = load_json(opencode_source)
+    opencode_mcp = require_object(opencode_config.get("mcp"), f"mcp in {opencode_source}")
+    brave_value = opencode_mcp.get("brave-search")
+    if brave_value is None:
+        raise ValueError(f"{opencode_source} must define brave-search")
+    brave = require_object(brave_value, f"brave-search in {opencode_source}")
+    if brave.get("type") != "local" or brave.get("command") != ["brave-search-mcp"]:
+        raise ValueError("brave-search must use the dotfiles-owned stdio launcher")
+    if "environment" in brave:
+        raise ValueError("brave-search must not configure secrets in generated configuration")
+    brave["command"] = [str(args.brave_search_command)]
+    opencode_mcp["brave-search"] = brave
+    opencode_config["mcp"] = opencode_mcp
     opencode_shared: JsonObject = {
         "context7": {
             "type": "local",
@@ -142,7 +156,7 @@ def render(args: Arguments) -> None:
     }
     write_json(
         output / "opencode" / "opencode.json",
-        merge_servers(load_json(opencode_source), "mcp", opencode_shared, opencode_source),
+        merge_servers(opencode_config, "mcp", opencode_shared, opencode_source),
     )
 
     codex_source = root / "harnesses" / "codex" / "config.toml"
@@ -170,9 +184,16 @@ def render(args: Arguments) -> None:
 
 
 def parse_args(argv: Sequence[str]) -> Arguments:
-    if len(argv) != 4:
-        raise SystemExit(f"usage: {argv[0]} <root> <output> <context7-command>")
-    return Arguments(root=Path(argv[1]), output=Path(argv[2]), context7_command=Path(argv[3]))
+    if len(argv) != 5:
+        raise SystemExit(
+            f"usage: {argv[0]} <root> <output> <context7-command> <brave-search-command>"
+        )
+    return Arguments(
+        root=Path(argv[1]),
+        output=Path(argv[2]),
+        context7_command=Path(argv[3]),
+        brave_search_command=Path(argv[4]),
+    )
 
 
 if __name__ == "__main__":

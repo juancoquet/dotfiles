@@ -95,7 +95,9 @@ link configs/opencode/themes        "$TARGET_HOME/.config/opencode/themes"
 # native subagent definitions and Cursor's global rule are rendered on install.
 GENERATED_AGENTS="$TARGET_HOME/.config/dotfiles/generated/agents"
 link_managed "$DOTFILES_DIR/configs/agents/scripts/context7-mcp" "$TARGET_HOME/.config/dotfiles/bin/context7-mcp"
+link_managed "$DOTFILES_DIR/configs/agents/scripts/brave-search-mcp" "$TARGET_HOME/.config/dotfiles/bin/brave-search-mcp"
 DOTFILES_CONTEXT7_COMMAND="$TARGET_HOME/.config/dotfiles/bin/context7-mcp" \
+	DOTFILES_BRAVE_SEARCH_COMMAND="$TARGET_HOME/.config/dotfiles/bin/brave-search-mcp" \
 	"$DOTFILES_DIR/configs/agents/scripts/render" "$GENERATED_AGENTS"
 
 link_managed "$DOTFILES_DIR/configs/agents/AGENTS.md" "$TARGET_HOME/.claude/CLAUDE.md"

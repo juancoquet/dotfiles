@@ -97,13 +97,18 @@ assert set(cursor) == expected
 assert expected <= set(codex)
 assert expected < set(opencode)
 assert {"brave-search", "pdf-reader", "chrome-devtools"} < set(opencode)
+assert opencode["brave-search"]["command"] == [
+    str(pathlib.Path.home() / ".config/dotfiles/bin/brave-search-mcp")
+]
+assert opencode["brave-search"].get("environment") is None
 assert "linear-server" not in opencode
 
-secret = os.environ.get("CONTEXT7_API_KEY")
-if secret:
-    for path in output.rglob("*"):
-        if path.is_file():
-            assert secret not in path.read_text()
+for variable in ("CONTEXT7_API_KEY", "BRAVE_API_KEY"):
+    secret = os.environ.get(variable)
+    if secret:
+        for path in output.rglob("*"):
+            if path.is_file():
+                assert secret not in path.read_text()
 PY
 
 CLAUDE_FIXTURE="$OUTPUT/claude-fixture.json"

@@ -13,6 +13,7 @@ RESEARCH_SKILL="$ROOT/skills/research/SKILL.md"
 RESEARCH_PREAMBLE="$ROOT/agents/primary-source-researcher/preamble.md"
 RESEARCH_OUTPUT_CONTRACT="$ROOT/agents/primary-source-researcher/output.md"
 CONTEXT7_COMMAND="${DOTFILES_CONTEXT7_COMMAND:-$HOME/.config/dotfiles/bin/context7-mcp}"
+BRAVE_SEARCH_COMMAND="${DOTFILES_BRAVE_SEARCH_COMMAND:-$HOME/.config/dotfiles/bin/brave-search-mcp}"
 
 PYTHON="$ROOT/../../scripts/python"
 "$PYTHON" -c 'import sys' || exit 1
@@ -33,7 +34,7 @@ mkdir -p \
 	"$OUTPUT/opencode/agent" \
 	"$OUTPUT/pi/agents"
 
-"$PYTHON" "$ROOT/scripts/render-mcp" "$ROOT" "$OUTPUT" "$CONTEXT7_COMMAND"
+"$PYTHON" "$ROOT/scripts/render-mcp" "$ROOT" "$OUTPUT" "$CONTEXT7_COMMAND" "$BRAVE_SEARCH_COMMAND"
 
 RESEARCH_BODY="$OUTPUT/primary-source-researcher-body.md"
 cat "$RESEARCH_PREAMBLE" >"$RESEARCH_BODY"

@@ -283,8 +283,8 @@ edited directly; shared and harness-specific configuration belongs in this
 repository. OAuth credentials, approvals, plugin state, and unrelated Claude
 configuration remain harness-owned and survive installer reruns.
 
-Context7 runs through a dotfiles-owned local launcher. The launcher reads
-`CONTEXT7_API_KEY` from the process environment or from
+Context7 and Brave Search run through dotfiles-owned local launchers. Each
+launcher reads its API key from the process environment or from
 `~/.config/dotfiles/secrets.env`, allowing GUI-launched harnesses to authenticate
 without putting the key in generated configuration or process arguments.
 
