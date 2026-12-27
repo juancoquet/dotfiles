@@ -128,6 +128,7 @@ remove_managed_link "$TARGET_HOME/.claude/agents/branch-reviewer.md" "$GENERATED
 remove_managed_link "$TARGET_HOME/.codex/agents/branch-reviewer.toml" "$GENERATED_AGENTS/codex/agents/branch-reviewer.toml"
 remove_managed_link "$TARGET_HOME/.cursor/agents/branch-reviewer.md" "$GENERATED_AGENTS/cursor/agents/branch-reviewer.md"
 remove_managed_link "$TARGET_HOME/.config/opencode/agent/branch-reviewer.md" "$GENERATED_AGENTS/opencode/agent/branch-reviewer.md"
+remove_managed_link "$TARGET_HOME/.config/opencode/agent/sidekick.md" "$DOTFILES_DIR/configs/opencode/agent/sidekick.md"
 
 link_managed "$GENERATED_AGENTS/pi/agents/primary-source-researcher.md" "$TARGET_HOME/.pi/agent/agents/primary-source-researcher.md"
 link_managed "$GENERATED_AGENTS/claude/agents/primary-source-researcher.md" "$TARGET_HOME/.claude/agents/primary-source-researcher.md"
@@ -137,7 +138,6 @@ link_managed "$GENERATED_AGENTS/cursor/rules/global-agent-instructions.mdc" "$TA
 link_managed "$GENERATED_AGENTS/cursor/mcp.json" "$TARGET_HOME/.cursor/mcp.json"
 link_managed "$GENERATED_AGENTS/opencode/agent/primary-source-researcher.md" "$TARGET_HOME/.config/opencode/agent/primary-source-researcher.md"
 link_managed "$GENERATED_AGENTS/opencode/opencode.json" "$TARGET_HOME/.config/opencode/opencode.json"
-link_managed "$DOTFILES_DIR/configs/opencode/agent/sidekick.md" "$TARGET_HOME/.config/opencode/agent/sidekick.md"
 
 link_managed "$DOTFILES_DIR/configs/agents/harnesses/claude/settings.json" "$TARGET_HOME/.claude/settings.json"
 "$PYTHON" "$DOTFILES_DIR/configs/agents/scripts/install-claude-mcp" \
